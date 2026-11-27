@@ -10,7 +10,8 @@ export default {
       });
     }
     const url = new URL(request.url);
-    const targetUrl = 'https://supabase.co' + url.pathname.replace(/^\/api/, '') + url.search;
+    const cleanPath = url.pathname.replace(/^\/api/, '');
+    const targetUrl = 'https://supabase.co' + cleanPath + url.search;
     const cleanHeaders = new Headers();
     for (const h of ['apikey', 'authorization', 'content-type', 'prefer']) {
       if (request.headers.has(h)) cleanHeaders.set(h, request.headers.get(h));
@@ -22,8 +23,6 @@ export default {
     });
     const outHeaders = new Headers(resp.headers);
     outHeaders.set('Access-Control-Allow-Origin', '*');
-    outHeaders.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-    outHeaders.set('Access-Control-Allow-Headers', '*');
     return new Response(resp.body, { status: resp.status, headers: outHeaders });
   }
 };

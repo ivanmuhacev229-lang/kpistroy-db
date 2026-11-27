@@ -11,16 +11,19 @@ export default {
     }
     const url = new URL(request.url);
     const targetUrl = 'https://supabase.co' + url.pathname.replace(/^\/api/, '') + url.search;
-    const newReq = new Request(targetUrl, {
+    const cleanHeaders = new Headers();
+    for (const h of ['apikey', 'authorization', 'content-type', 'prefer']) {
+      if (request.headers.has(h)) cleanHeaders.set(h, request.headers.get(h));
+    }
+    const resp = await fetch(targetUrl, {
       method: request.method,
-      headers: request.headers,
+      headers: cleanHeaders,
       body: request.method !== 'GET' && request.method !== 'HEAD' ? request.body : null
     });
-    const resp = await fetch(newReq);
-    const newHeaders = new Headers(resp.headers);
-    newHeaders.set('Access-Control-Allow-Origin', '*');
-    newHeaders.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-    newHeaders.set('Access-Control-Allow-Headers', '*');
-    return new Response(resp.body, { status: resp.status, headers: newHeaders });
+    const outHeaders = new Headers(resp.headers);
+    outHeaders.set('Access-Control-Allow-Origin', '*');
+    outHeaders.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+    outHeaders.set('Access-Control-Allow-Headers', '*');
+    return new Response(resp.body, { status: resp.status, headers: outHeaders });
   }
 };
